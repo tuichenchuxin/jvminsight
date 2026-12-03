@@ -1,0 +1,19 @@
+[package]
+name = "jvminsight"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.74"
+description = "Analyze JVM thread dumps: summarize thread states and detect deadlocks"
+license = "MIT"
+readme = "README.md"
+documentation = "https://docs.rs/jvminsight"
+keywords = ["jvm", "thread-dump", "deadlock", "diagnostics", "jstack"]
+categories = ["command-line-utilities", "development-tools::debugging"]
+repository = "https://github.com/tuichenchuxin/jvminsight"
+exclude = [".idea"]
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

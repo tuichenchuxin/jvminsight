@@ -1,0 +1,63 @@
+2026-10-16 10:14:03
+Full thread dump OpenJDK 64-Bit Server VM (21.0.2+13-58 mixed mode, sharing):
+
+"main" #1 prio=5 os_prio=31 cpu=215.42ms elapsed=4.10s tid=0x0000000201a0c000 nid=0xa303 waiting on condition  [0x000000016f0f1000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@21.0.2/Native Method)
+	- parking to wait for  <0x0000000400e00010> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.park(LockSupport.java:371)
+	at java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1603)
+	at java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188)
+
+"Reference Handler" #2 daemon prio=10 os_prio=31 cpu=0.71ms elapsed=4.07s tid=0x0000000201b0e800 nid=0x4b03 waiting on condition  [0x000000016f8f6000]
+   java.lang.Thread.State: RUNNABLE
+	at java.lang.ref.Reference.waitForReferencePendingList(java.base@21.0.2/Native Method)
+	at java.lang.ref.Reference.processPendingReferences(Reference.java:246)
+	at java.lang.ref.Reference$ReferenceHandler.run(Reference.java:208)
+
+"worker-1" #23 prio=5 os_prio=31 cpu=12.33ms elapsed=3.02s tid=0x0000000202a4d000 nid=0xa305 waiting for monitor entry  [0x000000016f1f9000]
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at com.example.bank.AccountService.transfer(AccountService.java:54)
+	- waiting to lock <0x00000004009f0000> (a com.example.bank.Account)
+	- locked <0x0000000400a1b2c0> (a com.example.bank.Account)
+	at com.example.bank.TransferJob.run(TransferJob.java:31)
+	at java.lang.Thread.run(Thread.java:1583)
+
+"worker-2" #24 prio=5 os_prio=31 cpu=11.08ms elapsed=3.01s tid=0x0000000202a4e000 nid=0xa306 waiting for monitor entry  [0x000000016f1fa000]
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at com.example.bank.AccountService.transfer(AccountService.java:54)
+	- waiting to lock <0x0000000400a1b2c0> (a com.example.bank.Account)
+	- locked <0x00000004009f0000> (a com.example.bank.Account)
+	at com.example.bank.TransferJob.run(TransferJob.java:31)
+	at java.lang.Thread.run(Thread.java:1583)
+
+"http-nio-8080-exec-1" #31 prio=5 os_prio=31 cpu=42.90ms elapsed=2.44s tid=0x0000000202b1c800 nid=0xa307 waiting on condition  [0x000000016f2fb000]
+   java.lang.Thread.State: TIMED_WAITING (sleeping)
+	at java.lang.Thread.sleep0(java.base@21.0.2/Native Method)
+	at java.lang.Thread.sleep(Thread.java:509)
+	at com.example.http.RetryPolicy.backoff(RetryPolicy.java:44)
+	at com.example.http.Client.call(Client.java:88)
+	at java.lang.Thread.run(Thread.java:1583)
+
+Found one Java-level deadlock:
+=============================
+"worker-1":
+  waiting to lock monitor 0x00000004009f0000 (object 0x00000004009f0000, a com.example.bank.Account),
+  which is held by "worker-2"
+
+"worker-2":
+  waiting to lock monitor 0x0000000400a1b2c0 (object 0x0000000400a1b2c0, a com.example.bank.Account),
+  which is held by "worker-1"
+
+Java stack information for the threads listed above:
+===================================================
+"worker-1":
+	at com.example.bank.AccountService.transfer(AccountService.java:54)
+	- waiting to lock <0x00000004009f0000> (a com.example.bank.Account)
+	- locked <0x0000000400a1b2c0> (a com.example.bank.Account)
+"worker-2":
+	at com.example.bank.AccountService.transfer(AccountService.java:54)
+	- waiting to lock <0x0000000400a1b2c0> (a com.example.bank.Account)
+	- locked <0x00000004009f0000> (a com.example.bank.Account)
+
+Found 1 deadlock.
