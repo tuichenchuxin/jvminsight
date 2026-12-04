@@ -1,5 +1,7 @@
 # jvminsight
 
+[![crates.io](https://img.shields.io/crates/v/jvminsight.svg)](https://crates.io/crates/jvminsight)
+[![docs.rs](https://docs.rs/jvminsight/badge.svg)](https://docs.rs/jvminsight)
 [![CI](https://github.com/tuichenchuxin/jvminsight/actions/workflows/ci.yml/badge.svg)](https://github.com/tuichenchuxin/jvminsight/actions/workflows/ci.yml)
 
 解析 `jstack` 导出的 thread dump：统计线程状态、汇总栈帧与锁、检测 monitor 死锁。
@@ -8,7 +10,8 @@
 ## 安装
 
 ```bash
-cargo install --path .      # 从源码安装；发布到 crates.io 后是 cargo install jvminsight
+cargo install jvminsight            # 从 crates.io 安装
+cargo install --path .              # 或者从源码安装
 ```
 
 ## 用法
