@@ -2,6 +2,7 @@ use anyhow::Result;
 use clap::Parser;
 use jvminsight::{batch, report};
 use std::path::PathBuf;
+use std::process::ExitCode;
 
 #[derive(Parser)]
 #[command(
@@ -17,9 +18,24 @@ struct Args {
     /// 以 JSON 输出，方便脚本消费
     #[arg(long)]
     json: bool,
+
+    /// 检测到死锁时以退出码 2 结束（方便在 CI 里阻塞构建）
+    #[arg(long)]
+    fail_on_deadlock: bool,
 }
 
-fn main() -> Result<()> {
+fn main() -> ExitCode {
+    match run() {
+        Ok(code) => code,
+        Err(error) => {
+            // anyhow 的 Debug 输出带完整的 "Caused by" 链
+            eprintln!("Error: {error:?}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+fn run() -> Result<ExitCode> {
     let args = Args::parse();
 
     if args.json && args.files.len() > 1 {
@@ -28,10 +44,15 @@ fn main() -> Result<()> {
 
     let results = batch::analyze(&args.files);
     let mut failures = 0usize;
+    let mut deadlock_found = false;
 
     for item in &results {
         match &item.result {
             Ok(dump) => {
+                if args.fail_on_deadlock && !dump.deadlock_cycles().is_empty() {
+                    deadlock_found = true;
+                }
+
                 let source = item.path.display().to_string();
                 if args.json {
                     println!("{}", report::render_json(dump, &source)?);
@@ -53,5 +74,10 @@ fn main() -> Result<()> {
         anyhow::bail!("{failures} 个文件分析失败");
     }
 
-    Ok(())
+    if deadlock_found {
+        eprintln!("按 --fail-on-deadlock 要求：检测到死锁");
+        return Ok(ExitCode::from(2));
+    }
+
+    Ok(ExitCode::SUCCESS)
 }

@@ -4,6 +4,12 @@
 格式参考 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)，
 版本号遵循 [Semantic Versioning](https://semver.org/spec/v2.0.0.html)。
 
+## [Unreleased]
+
+### Added
+
+- `--fail-on-deadlock`：检测到死锁时以退出码 2 结束，方便在 CI 里阻塞构建（[#1](https://github.com/tuichenchuxin/jvminsight/issues/1)）
+
 ## [0.1.0] - 2026-12-04
 
 首个版本，已发布到 [crates.io](https://crates.io/crates/jvminsight)。

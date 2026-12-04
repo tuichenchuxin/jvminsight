@@ -1,0 +1,9 @@
+"t1" #1 prio=5 os_prio=31 cpu=1.00ms elapsed=1.00s tid=0x1 nid=0x1 waiting for monitor entry  [0x0]
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at App.run(App.java:1)
+	- waiting to lock <0x00000000000000aa> (a java.lang.Object)
+
+"t2" #2 prio=5 os_prio=31 cpu=1.00ms elapsed=1.00s tid=0x2 nid=0x2 runnable  [0x0]
+   java.lang.Thread.State: RUNNABLE
+	at App.run2(App.java:2)
+	- locked <0x00000000000000aa> (a java.lang.Object)

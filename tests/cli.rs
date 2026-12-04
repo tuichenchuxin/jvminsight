@@ -59,3 +59,29 @@ fn 多文件时_json_被拒绝() {
     let stderr = String::from_utf8(output.stderr).expect("stderr 是 UTF-8");
     assert!(stderr.contains("--json"), "stderr：\n{stderr}");
 }
+
+#[test]
+fn fail_on_deadlock_命中时退出码2() {
+    let output = run(&["--fail-on-deadlock", "tests/fixtures/real-dump.txt"]);
+
+    assert_eq!(output.status.code(), Some(2), "检测到死锁应当退出码 2");
+    let stderr = String::from_utf8(output.stderr).expect("stderr 是 UTF-8");
+    assert!(stderr.contains("死锁"), "stderr：\n{stderr}");
+
+    // 退出码变了，但报告本身仍要正常输出
+    let stdout = String::from_utf8(output.stdout).expect("stdout 是 UTF-8");
+    assert!(stdout.contains("worker-A -> worker-B -> worker-A"));
+}
+
+#[test]
+fn fail_on_deadlock_未命中时退出码0() {
+    let output = run(&["--fail-on-deadlock", "tests/fixtures/no-deadlock.txt"]);
+
+    assert!(
+        output.status.success(),
+        "没有死锁时应当成功退出，实际：{:?}",
+        output.status
+    );
+    let stdout = String::from_utf8(output.stdout).expect("stdout 是 UTF-8");
+    assert!(stdout.contains("未发现死锁"), "stdout：\n{stdout}");
+}

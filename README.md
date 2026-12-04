@@ -21,6 +21,7 @@ jstack <pid> > dump.txt
 jvminsight dump.txt                 # 文本摘要
 jvminsight --json dump.txt          # JSON，给脚本 / CI 用
 jvminsight a.txt b.txt c.txt        # 并行分析多个文件
+jvminsight --fail-on-deadlock dump.txt   # 检测到死锁时退出码 2
 ```
 
 示例输出：
@@ -37,7 +38,13 @@ jvminsight a.txt b.txt c.txt        # 并行分析多个文件
   worker-A -> worker-B -> worker-A
 ```
 
-退出码：全部文件成功为 `0`；有文件读取或解析失败时为非零，并在 stderr 说明原因。
+退出码：
+
+| 退出码 | 含义 |
+| --- | --- |
+| `0` | 成功（没有启用 `--fail-on-deadlock` 时，发现死锁也是 0） |
+| `1` | 有文件读取或解析失败，stderr 会说明是哪个文件、为什么 |
+| `2` | 启用了 `--fail-on-deadlock` 且检测到死锁 |
 
 ## 功能与限制
 
