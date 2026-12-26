@@ -6,6 +6,8 @@
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-26
+
 ### Added
 
 - `--fail-on-deadlock`：检测到死锁时以退出码 2 结束，方便在 CI 里阻塞构建（[#1](https://github.com/tuichenchuxin/jvminsight/issues/1)）
@@ -27,3 +29,4 @@
 - 分层错误处理：`LoadError` 区分 IO 失败与"不是 thread dump"，并保留 `source()` 链
 
 [0.1.0]: https://github.com/tuichenchuxin/jvminsight/releases/tag/v0.1.0
+[0.1.1]: https://github.com/tuichenchuxin/jvminsight/releases/tag/v0.1.1
