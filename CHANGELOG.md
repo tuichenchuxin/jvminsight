@@ -9,6 +9,8 @@
 ### Added
 
 - `--fail-on-deadlock`：检测到死锁时以退出码 2 结束，方便在 CI 里阻塞构建（[#1](https://github.com/tuichenchuxin/jvminsight/issues/1)）
+- 多文件 `--json` 输出 JSON 数组，顺序与输入一致；单文件仍输出一个 JSON 对象（[#2](https://github.com/tuichenchuxin/jvminsight/issues/2)）
+- 解析 `jstack -l` 的 ownable synchronizers（`- <0x...> (a ...)`），归类为 `LockKind::Locked`（[#3](https://github.com/tuichenchuxin/jvminsight/issues/3)）
 
 ## [0.1.0] - 2026-12-04
 

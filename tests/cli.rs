@@ -48,16 +48,64 @@ fn 文件不存在时非零退出并说明原因() {
 }
 
 #[test]
-fn 多文件时_json_被拒绝() {
+fn 多文件_json_输出数组() {
     let output = run(&[
         "--json",
         "tests/fixtures/real-dump.txt",
         "tests/fixtures/thread-dump.txt",
     ]);
 
-    assert!(!output.status.success());
+    assert!(
+        output.status.success(),
+        "stderr：{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let value: serde_json::Value =
+        serde_json::from_slice(&output.stdout).expect("多文件时 stdout 应当是合法 JSON");
+    let items = value.as_array().expect("多文件时应当输出 JSON 数组");
+    assert_eq!(items.len(), 2);
+    assert_eq!(items[0]["thread_count"], 23);
+    assert_eq!(items[1]["thread_count"], 5);
+    assert_eq!(items[0]["deadlocks"][0][0], "worker-A");
+    assert_eq!(items[1]["deadlocks"][0][0], "worker-1");
+}
+
+#[test]
+fn 多文件文本输出之间有空行() {
+    let output = run(&[
+        "tests/fixtures/real-dump.txt",
+        "tests/fixtures/thread-dump.txt",
+    ]);
+
+    assert!(output.status.success());
+    let stdout = String::from_utf8(output.stdout).expect("stdout 是 UTF-8");
+    assert!(
+        stdout.contains("\n\n文件: tests/fixtures/thread-dump.txt"),
+        "两个文件的摘要之间应当有一个空行，实际：\n{stdout}"
+    );
+}
+
+#[test]
+fn 多文件_json_部分失败时仍输出成功文件() {
+    let output = run(&[
+        "--json",
+        "tests/fixtures/real-dump.txt",
+        "tests/fixtures/definitely-missing.txt",
+    ]);
+
+    assert_eq!(output.status.code(), Some(1), "有文件失败时退出码应当是 1");
+
+    let value: serde_json::Value =
+        serde_json::from_slice(&output.stdout).expect("失败不影响已成功文件的 JSON 数组");
+    let items = value.as_array().expect("应当输出 JSON 数组");
+    assert_eq!(items.len(), 1);
+    assert_eq!(items[0]["thread_count"], 23);
+
     let stderr = String::from_utf8(output.stderr).expect("stderr 是 UTF-8");
-    assert!(stderr.contains("--json"), "stderr：\n{stderr}");
+    assert!(
+        stderr.contains("definitely-missing.txt"),
+        "stderr：\n{stderr}"
+    );
 }
 
 #[test]

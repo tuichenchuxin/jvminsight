@@ -38,35 +38,35 @@ fn main() -> ExitCode {
 fn run() -> Result<ExitCode> {
     let args = Args::parse();
 
-    if args.json && args.files.len() > 1 {
-        anyhow::bail!("--json 目前只支持单个文件");
-    }
-
     let results = batch::analyze(&args.files);
     let mut failures = 0usize;
     let mut deadlock_found = false;
-
+    let mut dumps = Vec::new();
     for item in &results {
         match &item.result {
             Ok(dump) => {
                 if args.fail_on_deadlock && !dump.deadlock_cycles().is_empty() {
                     deadlock_found = true;
                 }
-
                 let source = item.path.display().to_string();
-                if args.json {
-                    println!("{}", report::render_json(dump, &source)?);
-                } else {
-                    print!("{}", report::render_summary(dump, &source));
-                    if results.len() > 1 {
-                        println!();
-                    }
-                }
+                dumps.push((dump, source));
             }
             Err(error) => {
                 eprintln!("{}: {error}", item.path.display());
                 failures += 1;
             }
+        }
+    }
+
+    if !dumps.is_empty() {
+        if args.json {
+            if results.len() > 1 {
+                println!("{}", report::render_json_multi(&dumps)?);
+            } else {
+                println!("{}", report::render_json(dumps[0].0, dumps[0].1.as_str())?);
+            }
+        } else {
+            print!("{}", report::render_summaries(&dumps));
         }
     }
 

@@ -68,7 +68,7 @@ pub enum LockKind {
 impl LockKind {
     pub fn parse(raw: &str) -> Option<Self> {
         let raw = raw.trim();
-        if raw.starts_with("locked") {
+        if raw.starts_with("locked") || raw.starts_with("<0x") {
             Some(LockKind::Locked)
         } else if raw.starts_with("waiting to lock") {
             Some(LockKind::WaitingToLock)

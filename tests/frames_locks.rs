@@ -6,6 +6,7 @@ use jvminsight::dump::{Dump, Frame, LockEvent, LockKind, Thread};
 
 const REAL: &str = include_str!("fixtures/real-dump.txt");
 const SYNTH: &str = include_str!("fixtures/thread-dump.txt");
+const REAL_L: &str = include_str!("fixtures/real-dump-l.txt");
 
 fn real() -> Dump {
     Dump::parse(REAL)
@@ -177,5 +178,34 @@ fn 尾部段落不会被挂到最后一个线程上() {
             .iter()
             .map(|l| format!("{:?} {}", l.kind, l.address))
             .collect::<Vec<_>>()
+    );
+}
+
+#[test]
+fn jstack_l_的_ownable_synchronizer_算_locked() {
+    let dump = Dump::parse(REAL_L);
+    let holder = thread(&dump, "lock-holder");
+
+    assert!(
+        holder.locks.iter().any(|l| {
+            l.kind == LockKind::Locked
+                && l.address == "0x00000004e4e1abd8"
+                && l.class.as_deref()
+                    == Some("java.util.concurrent.locks.ReentrantLock$NonfairSync")
+        }),
+        "`- <0x...> (a ...)` 应当被解析成 Locked，实际：{:?}",
+        holder.locks
+    );
+}
+
+#[test]
+fn jstack_l_的_none_不产生锁事件() {
+    let dump = Dump::parse(REAL_L);
+    let main = thread(&dump, "main");
+
+    assert!(
+        main.locks.is_empty(),
+        "`- None` 不该产生锁事件，实际：{:?}",
+        main.locks
     );
 }

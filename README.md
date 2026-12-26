@@ -19,7 +19,8 @@ cargo install --path .              # 或者从源码安装
 ```bash
 jstack <pid> > dump.txt
 jvminsight dump.txt                 # 文本摘要
-jvminsight --json dump.txt          # JSON，给脚本 / CI 用
+jvminsight --json dump.txt          # 单文件：JSON 对象
+jvminsight --json a.txt b.txt       # 多文件：JSON 数组，顺序与输入一致
 jvminsight a.txt b.txt c.txt        # 并行分析多个文件
 jvminsight --fail-on-deadlock dump.txt   # 检测到死锁时退出码 2
 ```
@@ -50,9 +51,9 @@ jvminsight --fail-on-deadlock dump.txt   # 检测到死锁时退出码 2
 
 - 解析 Java 线程和 VM 内部线程（包括没有 `#编号` 的 GC / VM 线程）
 - 解析栈帧和 `locked` / `waiting to lock` / `waiting on` / `parking to wait for`
+- 解析 `jstack -l` 的 ownable synchronizers（`ReentrantLock` 等持有的同步器，归类为 `locked`）
 - 检测 monitor（`synchronized`）死锁环；`Object.wait()` 和 AQS parking 不算死锁边
-- 限制：`java.util.concurrent` 锁（ownable synchronizers）目前跳过；线程名里带引号时用
-  `" #` / `" os_prio=` 定界，极端命名可能误判
+- 已知限制：线程名里带引号时用 `" #` / `" os_prio=` 定界，极端命名可能误判
 
 ## 开发日志（从 M0 到发布）
 

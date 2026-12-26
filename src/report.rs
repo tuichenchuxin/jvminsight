@@ -87,6 +87,17 @@ pub fn render_summary(dump: &Dump, source: &str) -> String {
     }
 }
 
+pub fn render_summaries(dumps: &[(&Dump, String)]) -> String {
+    let mut result = String::new();
+    for (i, (dump, source)) in dumps.iter().enumerate() {
+        result.push_str(&render_summary(dump, source));
+        if i + 1 < dumps.len() {
+            result.push('\n');
+        }
+    }
+    result
+}
+
 /// 把同一份摘要渲染成 JSON，方便脚本消费（例如 CI 里判断有没有死锁）。
 ///
 /// 约定结构（字段名固定，测试会断言）：
@@ -109,6 +120,20 @@ pub fn render_summary(dump: &Dump, source: &str) -> String {
 /// 提示：定义几个 `#[derive(serde::Serialize)]` 的中间结构体，
 /// 用 `serde_json::to_string_pretty` 序列化，返回它的 `Result`。
 pub fn render_json(dump: &Dump, source: &str) -> Result<String, serde_json::Error> {
+    let view = summary_view(dump, source);
+
+    serde_json::to_string_pretty(&view)
+}
+
+pub fn render_json_multi(dumps: &[(&Dump, String)]) -> Result<String, serde_json::Error> {
+    let views: Vec<JsonView> = dumps
+        .iter()
+        .map(|(dump, source)| summary_view(dump, source.as_str()))
+        .collect();
+    serde_json::to_string_pretty(&views)
+}
+
+fn summary_view<'a>(dump: &'a Dump, source: &'a str) -> JsonView<'a> {
     let mut states: BTreeMap<&str, usize> = BTreeMap::new();
     for (s, u) in dump.state_counts() {
         states.insert(s.label(), u);
@@ -132,8 +157,7 @@ pub fn render_json(dump: &Dump, source: &str) -> Result<String, serde_json::Erro
         deadlocks: dump.deadlock_cycles(),
         threads,
     };
-
-    serde_json::to_string_pretty(&view)
+    view
 }
 
 #[derive(Serialize)]
